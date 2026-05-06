@@ -3,6 +3,7 @@ var router = express.Router();
 var userSchema = require("../modules/users.model");
 const multer = require("multer");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -45,11 +46,14 @@ router.post("/", upload.single("image"), async function (req, res, next) {
       password: await bcrypt.hash(password, 10),
     });
 
+    let token = await jwt.sign({ foo: "bar" }, "key_1234_567_890");
+
     await user.save();
     res.send({
       success: true,
       message: "Created user success",
       data: user,
+      token: token,
     });
   } catch (error) {
     res.status(500).send({ message: error.message });
