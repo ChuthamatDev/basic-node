@@ -2,6 +2,7 @@ var express = require("express");
 var router = express.Router();
 var userSchema = require("../modules/users.model");
 const multer = require("multer");
+const bcrypt = require("bcrypt");
 
 const storage = multer.diskStorage({
   destination: function (req, file, cb) {
@@ -21,7 +22,6 @@ router.get("/", async function (req, res, next) {
     res.send({
       success: true,
       message: "Successfully",
-      error: [],
       data: users,
     });
   } catch (error) {
@@ -33,15 +33,16 @@ router.get("/", async function (req, res, next) {
 /* POST users listing. */
 router.post("/", upload.single("image"), async function (req, res, next) {
   try {
-    let { name, age, email, phone } = req.body;
+    let { name, age, email, phone, password } = req.body;
     let imagePath = req.file ? req.file.path : null;
-    let user = new userSchema({
+
+    const user = new userSchema({
       name: name,
       age: age,
       email: email,
       phone: phone,
       image: imagePath,
-      password,
+      password: await bcrypt.hash(password, 10),
     });
 
     await user.save();
