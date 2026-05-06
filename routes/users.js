@@ -1,0 +1,102 @@
+var express = require("express");
+var router = express.Router();
+var userSchema = require("../modules/users.model");
+const multer = require("multer");
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, "./public/image");
+  },
+  filename: function (req, file, cb) {
+    cb(null, new Date().getTime() + "_" + file.originalname);
+  },
+});
+
+const upload = multer({ storage: storage });
+
+/* GET users listing. */
+router.get("/", async function (req, res, next) {
+  try {
+    let users = await userSchema.find({});
+    res.send({
+      success: true,
+      message: "Successfully",
+      error: [],
+      data: users,
+    });
+  } catch (error) {
+    console.log(error);
+    res.send(error);
+  }
+});
+
+/* POST users listing. */
+router.post("/", upload.single("image"), async function (req, res, next) {
+  try {
+    let { name, age, email, phone } = req.body;
+    let imagePath = req.file ? req.file.path : null;
+    let user = new userSchema({
+      name: name,
+      age: age,
+      email: email,
+      phone: phone,
+      image: imagePath,
+      password,
+    });
+
+    await user.save();
+    res.send({
+      success: true,
+      message: "Created user success",
+      data: user,
+    });
+  } catch (error) {
+    res.status(500).send({ message: error.message });
+  }
+});
+
+/* PUT users listing. */
+router.put("/:id", async function (req, res, next) {
+  try {
+    let { id } = req.params;
+
+    let { name, age, email, phone } = req.body;
+    let user = await userSchema.findByIdAndUpdate(
+      id,
+      {
+        name: name,
+        age: age,
+        email: email,
+        phone: phone,
+      },
+      { new: true },
+    );
+
+    res.send({
+      success: true,
+      message: "Updated user success",
+      data: user,
+    });
+  } catch (error) {
+    res.status(500).send(error);
+  }
+});
+
+/* DELETE users listing. */
+router.delete("/:id", async function (req, res, next) {
+  try {
+    let { id } = req.params;
+
+    let user = await userSchema.findByIdAndDelete(id);
+
+    res.send({
+      success: true,
+      message: "Deleted user success",
+      data: user,
+    });
+  } catch (error) {
+    res.status(500).send(error);
+  }
+});
+
+module.exports = router;
