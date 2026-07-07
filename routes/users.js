@@ -22,11 +22,15 @@ router.get('/', async function (req, res, next) {
     try {
         let users = await userSchema.find({})
 
+        let token = await jwt.sign({ foo: 'bar' }, 'key_node_2026')
+        console.log(token)
+
         res.status(200).send({
             success: true,
             message: 'Successfully',
             data: users,
         })
+
     } catch (error) {
         console.log(error)
         res.status(500).send(error)
@@ -36,7 +40,7 @@ router.get('/', async function (req, res, next) {
 /* POST users listing. */
 router.post(
     '/',
-    [tokenMiddleware, upload.single('image')],
+    upload.single('image'),
     async function (req, res, next) {
         try {
             let { name, age, email, phone, password } = req.body
