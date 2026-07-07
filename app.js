@@ -7,7 +7,7 @@ var cookieParser = require('cookie-parser')
 var logger = require('morgan')
 var cors = require('cors')
 require('./db.js')
-const verfyToken = require('./middleware/token.middleware')
+const verifyToken = require('./middleware/token.middleware')
 
 var indexRouter = require('./routes/index')
 var usersRouter = require('./routes/users')

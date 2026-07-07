@@ -18,7 +18,7 @@ const storage = multer.diskStorage({
 const upload = multer({ storage: storage })
 
 /* GET users listing. */
-router.get('/', async function (req, res, next) {
+router.get('/', tokenMiddleware, async function (req, res, next) {
     try {
         let users = await userSchema.find({})
 
@@ -40,6 +40,7 @@ router.get('/', async function (req, res, next) {
 /* POST users listing. */
 router.post(
     '/',
+    tokenMiddleware,
     upload.single('image'),
     async function (req, res, next) {
         try {
@@ -71,7 +72,7 @@ router.post(
 )
 
 /* PUT users listing. */
-router.put('/:id', async function (req, res, next) {
+router.put('/:id', tokenMiddleware, async function (req, res, next) {
     try {
         let { id } = req.params
 
@@ -98,7 +99,7 @@ router.put('/:id', async function (req, res, next) {
 })
 
 /* DELETE users listing. */
-router.delete('/:id', async function (req, res, next) {
+router.delete('/:id', tokenMiddleware, async function (req, res, next) {
     try {
         let { id } = req.params
 
