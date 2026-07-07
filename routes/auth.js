@@ -6,11 +6,12 @@ const jwt = require('jsonwebtoken')
 
 router.post('/resigter', async function (req, res) {
     try {
-        let { username, password } = req.body
+        let { username, password, role } = req.body
 
         const user = new authSchema({
             username: username,
             password: await bcrypt.hash(password, 10),
+            role: role || 'user',
         })
 
         await user.save()
@@ -18,7 +19,7 @@ router.post('/resigter', async function (req, res) {
         res.status(201).json({
             success: true,
             message: 'Register success',
-            data: { _id: user._id, username: user.username },
+            data: { _id: user._id, username: user.username, role: user.role },
         })
     } catch (error) {
         res.status(500).json({ message: error.message })
@@ -29,7 +30,7 @@ router.post('/login', async function (req, res) {
     try {
         let { username, password } = req.body
 
-        const user = await userSchema.findOne({ username })
+        const user = await authSchema.findOne({ username })
         if (!user)
             return res.status(401).json({ message: 'Invalid credentials.' })
 
@@ -38,7 +39,7 @@ router.post('/login', async function (req, res) {
             return res.status(401).json({ message: 'Invalid credentials.' })
 
         const token = jwt.sign(
-            { _id: user.id, username: user.username },
+            { _id: user.id, username: user.username, role: user.role },
             process.env.JWT_KEY,
             { expiresIn: '1d' }
         )
@@ -52,3 +53,5 @@ router.post('/login', async function (req, res) {
         res.status(500).json({ message: error.message })
     }
 })
+
+module.exports = router

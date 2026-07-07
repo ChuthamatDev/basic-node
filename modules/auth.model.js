@@ -5,10 +5,11 @@ const authSchema = new Schema(
     {
         username: { type: String },
         password: { type: String },
+        role: { type: String, enum: ['admin', 'user'], default: 'user' },
     },
     {
         timestamps: true,
     }
 )
 
-module.exports = mongoose.model('auth', userSchema)
+module.exports = mongoose.model('auth', authSchema)
